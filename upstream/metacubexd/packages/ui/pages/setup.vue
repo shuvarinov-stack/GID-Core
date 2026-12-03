@@ -72,21 +72,12 @@ onMounted(async () => {
           <div
             class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-box bg-primary/12 text-primary"
           >
-            <IconServer :size="32" />
+            <img src="./favicon.svg" alt="" class="h-16 w-16 rounded-box" />
           </div>
           <h1
             class="text-3xl font-bold tracking-wide text-base-content uppercase sm:text-4xl"
           >
-            <span>metacube</span>
-            <span class="text-base-content/40">(</span>
-            <a
-              class="text-primary no-underline transition-colors duration-200 hover:text-primary/80"
-              href="https://github.com/metacubex/metacubexd"
-              target="_blank"
-            >
-              xd
-            </a>
-            <span class="text-base-content/40">)</span>
+            G<span class="text-primary">ID</span>
           </h1>
         </div>
         <p class="text-[0.9375rem] text-base-content/80">
@@ -94,6 +85,7 @@ onMounted(async () => {
         </p>
       </div>
 
+      <div class="mb-4 text-center text-xs opacity-70"><a href="./licenses.html" target="_blank" rel="noopener noreferrer">Лицензии / Licenses</a></div>
       <!-- Connect form (shared with the '/' landing entry) -->
       <ConnectForm ref="connectForm" :submit-label="t('add')" />
 
