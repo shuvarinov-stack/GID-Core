@@ -130,11 +130,14 @@ async function checkMount(basePath: string) {
     await page
       .getByRole('heading', { name: 'GID', exact: true })
       .waitFor()
-    const logo = page.locator('img[src="./favicon.svg"]').last()
+    // Scope the assertion to the entry page's brand block, not the responsive
+    // sidebar, which renders hidden copies of the same image on desktop.
+    const brandBlock = page.getByRole('heading', { name: 'GID', exact: true }).locator('..')
+    const logo = brandBlock.locator('img[src="./favicon.svg"]:visible')
     await logo.waitFor({ state: 'visible' })
     await logo.evaluate(async (img: HTMLImageElement) => {
       await img.decode()
-      if (!img.naturalWidth) throw new Error('GID logo did not load')
+      if (!img.naturalWidth || !img.naturalHeight) throw new Error('GID logo did not load')
     })
     for (const asset of ['favicon.svg', 'licenses.html', 'licenses/mihomo.txt', 'licenses/metacubexd.txt']) {
       const result = await context.request.get(origin + basePath + asset)
