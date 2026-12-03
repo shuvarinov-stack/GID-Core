@@ -23,7 +23,7 @@ import {
 
 export const useConfigStore = defineStore('config', () => {
   // Theme
-  const curTheme = useLocalStorage<(typeof themes)[number]>('theme', 'sunset')
+  const curTheme = useLocalStorage<(typeof themes)[number]>('theme', 'night')
   const autoSwitchTheme = useLocalStorage('autoSwitchTheme', false)
   const favDayTheme = useLocalStorage<(typeof themes)[number]>(
     'favDayTheme',
@@ -31,7 +31,7 @@ export const useConfigStore = defineStore('config', () => {
   )
   const favNightTheme = useLocalStorage<(typeof themes)[number]>(
     'favNightTheme',
-    'sunset',
+    'night',
   )
 
   // Proxies settings
@@ -344,8 +344,8 @@ export const useConfigStore = defineStore('config', () => {
     enableTwemoji.value = false
     useMobileBottomNav.value = true
     favDayTheme.value = 'nord'
-    favNightTheme.value = 'sunset'
-    curTheme.value = 'sunset'
+    favNightTheme.value = 'night'
+    curTheme.value = 'night'
     defaultPage.value = 'overview'
     onboardingDismissed.value = false
     enableDataUsageTracking.value = true
