@@ -1,0 +1,54 @@
+name: Import full upstream source
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-upstream.yml'
+permissions:
+  contents: write
+concurrency:
+  group: git-upstream-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Import exact source trees into a separate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          core=0455d0d28c4526937380505153e65a843d8612e8
+          panel=747de397705f41a15da8c0e84f69c979e64774c7
+          target=upstream-full
+          if git ls-remote --exit-code --heads origin "refs/heads/$target" >/dev/null; then
+            echo "Import branch already exists; refusing to overwrite it."
+            exit 0
+          fi
+          git switch -c "$target"
+          test ! -e upstream/mihomo
+          test ! -e upstream/metacubexd
+          git fetch --no-tags --depth=1 https://github.com/MetaCubeX/mihomo.git "$core"
+          git fetch --no-tags --depth=1 https://github.com/MetaCubeX/metacubexd.git "$panel"
+          git cat-file -e "$core^{commit}"
+          git cat-file -e "$panel^{commit}"
+          # Copy complete tracked Git trees, including dotfiles, modes and symlinks.
+          # Do not execute upstream code or upstream workflows.
+          git read-tree --prefix=upstream/mihomo/ "$core^{tree}"
+          git read-tree --prefix=upstream/metacubexd/ "$panel^{tree}"
+          mkdir -p upstream
+          printf '%s\n' '# Original upstream source snapshots' '' 'Mihomo v1.19.34 (GPL-3.0)' 'https://github.com/MetaCubeX/mihomo' "$core" '' 'MetaCubeXD v1.278.1 (MIT)' 'https://github.com/MetaCubeX/metacubexd' "$panel" '' 'Exact tracked source trees, without Git history or untracked/build files. Git submodule or LFS pointers, if present, remain pointers.' 'Original licenses and notices are retained. The existing GIT prototype on main is unchanged.' > upstream/README.md
+          git add upstream/README.md
+          tree=$(git write-tree)
+          test "$(git rev-parse "$tree:upstream/mihomo")" = "$(git rev-parse "$core^{tree}")"
+          test "$(git rev-parse "$tree:upstream/metacubexd")" = "$(git rev-parse "$panel^{tree}")"
+          echo "Both imported tree hashes match upstream exactly."
+          git config user.name "GIT Source Import"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import complete original Mihomo and MetaCubeXD source snapshots"
+          git push origin "HEAD:refs/heads/$target"
