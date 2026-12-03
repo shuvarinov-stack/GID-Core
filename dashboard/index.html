@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GIT — Премиум интернет</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo">G</span><div><h1>GIT</h1><p>Премиум интернет</p></div></div><span id="status" role="status">Не подключено</span></header>
+<section class="login">
+<h2>Управление роутером</h2>
+<p>Введите локальный пароль панели GIT. Он используется только для API этого роутера и не сохраняется в браузере.</p>
+<form id="login"><label for="secret">Пароль API</label><div class="controls"><input id="secret" type="password" autocomplete="off" required><button>Подключиться</button></div></form>
+<p id="message" aria-live="polite"></p>
+</section>
+<section id="panel" hidden>
+<div class="section-title"><h2>Маршрутизация</h2><button id="refresh" type="button" class="secondary">Обновить</button><button id="logout" type="button" class="secondary">Выйти</button></div>
+<div class="summary"><span>Версия ядра</span><strong id="version"></strong></div>
+<div id="groups" class="grid"></div>
+<div class="section-title"><h2>Провайдеры</h2></div><div id="providers" class="grid"></div>
+<p class="notice">Проверка показывает доступность тестового URL, а не гарантирует работу всех сайтов. В тестовой конфигурации трафик устройства не перехватывается, используется DIRECT.</p>
+</section>
+<footer>GIT Core · на основе Mihomo (GPL-3.0) · экспериментальная версия</footer>
+</main></body></html>
