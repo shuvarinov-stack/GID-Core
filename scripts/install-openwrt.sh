@@ -16,9 +16,9 @@ done
 [ -f git-core.init ] && [ -f dashboard/index.html ] && [ -f dashboard/style.css ] && [ -f dashboard/app.js ] || { echo "Missing bundle files"; exit 1; }
 # Check each required file against the checksums in the private CI bundle.
 for f in "git-core-linux-$arch" git-core.init dashboard/index.html dashboard/style.css dashboard/app.js install-openwrt.sh; do
-    awk -v file="$f" '$2 == file { print }' SHA256SUMS | grep . > /tmp/git-core-check.$$ || { rm -f /tmp/git-core-check.$$; echo "Missing checksum: $f"; exit 1; }
-    sha256sum -c /tmp/git-core-check.$$ || { rm -f /tmp/git-core-check.$$; exit 1; }
-    rm -f /tmp/git-core-check.$$
+    expected=$(awk -v file="$f" '$2 == file { print $1 }' SHA256SUMS)
+    actual=$(sha256sum "$f" | awk '{print $1}')
+    [ -n "$expected" ] && [ "$actual" = "$expected" ] || { echo "Checksum mismatch or missing: $f"; exit 1; }
 done
 # Conservative free-space check before copying binary.
 need=$(wc -c < "git-core-linux-$arch")
