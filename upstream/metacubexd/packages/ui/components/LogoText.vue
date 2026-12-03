@@ -6,23 +6,11 @@ const hasEndpoint = computed(() => !!endpointStore.currentEndpoint)
 </script>
 
 <template>
-  <div
-    class="flex min-w-0 items-center gap-1 text-sm font-bold whitespace-nowrap uppercase sm:text-xl"
-  >
-    <NuxtLink
-      class="bg-linear-to-br from-primary to-secondary bg-clip-text text-transparent no-underline"
-      :to="hasEndpoint ? '/' : '/setup'"
-    >
-      <span>metacube</span>
+  <div class="flex min-w-0 items-center gap-2 whitespace-nowrap">
+    <NuxtLink :to="hasEndpoint ? '/' : '/setup'" class="flex items-center gap-2 no-underline" aria-label="GID">
+      <img src="./favicon.svg" alt="" class="h-7 w-7 rounded-lg" />
+      <span class="text-lg font-extrabold tracking-widest text-base-content">G<span class="text-primary">ID</span></span>
     </NuxtLink>
-    <span class="hidden text-base-content min-[400px]:inline">(</span>
-    <a
-      class="hidden text-primary no-underline transition-transform duration-300 ease-in-out hover:scale-125 hover:rotate-90 min-[400px]:inline-block"
-      href="https://github.com/metacubex/metacubexd"
-      target="_blank"
-    >
-      xd
-    </a>
-    <span class="hidden text-base-content min-[400px]:inline">)</span>
+    <a class="text-xs opacity-60 hover:opacity-100" href="./licenses.html" target="_blank" rel="noopener noreferrer" aria-label="Лицензии / Licenses">ⓘ</a>
   </div>
 </template>
