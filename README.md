@@ -1,31 +1,28 @@
-# GIT Core
+# GIT Core | Премиум интернет
 
-**GIT** is an independent OpenWrt-oriented project built around the upstream [Mihomo](https://github.com/MetaCubeX/mihomo) proxy engine.
+GIT — экспериментальная система управления прокси для OpenWrt, на базе [Mihomo](https://github.com/MetaCubeX/mihomo).
 
-> Status: project scaffold only. This repository does **not** yet contain a forked or compiled Mihomo binary, an installer, or a functioning firmware image.
+**Статус:** сборка GIT 0.1.0 для Linux arm64/amd64 успешно выполнена (Actions run 47011194166). Добавлены собственная русскоязычная панель и изолированный установщик; их интеграционная проверка и испытания на физическом роутере ещё не завершены.
 
-## Goals
+## Что уже есть
 
-- Support OpenWrt routers such as Cudy TR3000 and GL.iNet GL-MT3000, subject to architecture testing.
-- Provide separate AI, YouTube, general, and torrent traffic policies.
-- Validate outbound server availability and fail over when appropriate.
-- Develop a Russian-language management dashboard with safe defaults.
-- Avoid putting subscription URLs, access tokens, HWIDs or admin passwords into version control.
+- Сборка ядра из Mihomo v1.19.34 с сохранением лицензии, исходников и контрольных сумм.
+- Панель на чистых HTML/CSS/JS: группы, текущий сервер, проверка серверов, снятие ручной фиксации, выбор в Selector, обновление HTTP-провайдеров.
+- Прототип установщика для OpenWrt: отдельная служба procd, локальный API с генерируемым паролем, отдельные порты 17890 и 19090. Без автозапуска и перехвата трафика.
+- Пример конфигурации AI / YouTube / AUTO / TORRENT без секретов.
+- CI smoke-тест локального API и панели (не заменяет проверку OpenWrt).
 
-## Layout
+## Где скачать
 
-- `config/config.example.yaml` — Mihomo configuration template with placeholder provider details.
-- `docs/ROADMAP.md` — implementation stages and acceptance criteria.
-- `docs/SECURITY.md` — safe credential handling.
-- `.gitignore` — excludes local private configuration and build output.
+В приватном [разделе Actions](https://github.com/shuvarinov-stack/GIT-Core/actions) выберите успешную сборку и скачайте артефакт git-core-experimental. Артефакты временные.
 
-## Local development
+- [Тестовая установка](docs/OPENWRT.md)
+- [Сборка ядра](docs/BUILD.md)
+- [План развития](docs/ROADMAP.md)
+- [Безопасность](docs/SECURITY.md)
 
-1. Install Git and a current Go toolchain appropriate to the upstream Mihomo release.
-2. Clone the [official Mihomo repository](https://github.com/MetaCubeX/mihomo) separately for upstream source review.
-3. Copy `config/config.example.yaml` to an ignored local file, replace the placeholders locally and validate it with your Mihomo build.
-4. Never deploy an untested build to your primary router. Make a backup and test on a spare device first.
+Не заменяйте действующий VPN на основном роутере. По умолчанию тестовая служба использует DIRECT, не меняет firewall/DNS, не включает VPN для всей сети. Реальную подписку храните только на устройстве.
 
-## Upstream attribution and licensing
+## Лицензия и атрибуция
 
-Mihomo is an upstream third-party project, not original GIT code. When importing, modifying or distributing upstream components, retain their copyright notices and comply with the applicable upstream licenses, including source-code obligations for GPL-licensed components. Do not remove upstream attribution or claim authorship of the original project.
+GIT основан на стороннем Mihomo (GPL-3.0). Оригинальный код и его авторство принадлежат upstream-авторам. При распространении бинарников необходимо сохранять лицензию, атрибуцию и предоставлять соответствующий исходный код и скрипты сборки. Готовность к коммерческому распространению ещё не проверена.
