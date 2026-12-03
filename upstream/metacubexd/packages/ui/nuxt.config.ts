@@ -20,7 +20,7 @@ export default defineNuxtConfig({
   // never depends on Nuxt 4 auto-detection.
   srcDir: '.',
 
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   css: ['~/assets/css/main.css'],
 
@@ -78,9 +78,9 @@ export default defineNuxtConfig({
     // Top-level in @vite-pwa/nuxt v2 (removed from the generateSW options type).
     maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
     manifest: {
-      name: 'MetaCubeXD',
-      short_name: 'MetaCubeXD',
-      description: 'Mihomo Dashboard, The Official One, XD',
+      name: 'GID — Премиум интернет',
+      short_name: 'GID',
+      description: 'GID — управление подключением',
       theme_color: '#000000',
       icons: [
         { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -140,13 +140,13 @@ export default defineNuxtConfig({
       { code: 'fr', name: 'Français', file: 'fr.json' },
       { code: 'fa', name: 'فارسی', file: 'fa.json' },
     ],
-    defaultLocale: 'en',
+    defaultLocale: 'ru',
     langDir: 'locales',
     strategy: 'no_prefix',
     detectBrowserLanguage: {
       useCookie: true,
-      cookieKey: 'metacubexd_lang',
-      fallbackLocale: 'en',
+      cookieKey: 'gid_lang',
+      fallbackLocale: 'ru',
     },
   },
 
@@ -195,7 +195,7 @@ export default defineNuxtConfig({
       charset: 'utf-8',
       viewport:
         'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
-      title: 'MetaCubeXD',
+      title: 'GID',
       meta: [{ name: 'theme-color', content: '#000000' }],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: 'favicon.svg' },
