@@ -3,7 +3,7 @@ import { Toaster } from 'vue-sonner'
 import 'vue-sonner/style.css'
 
 useHead({
-  titleTemplate: (title) => (title ? `${title} - MetaCubeXD` : 'MetaCubeXD'),
+  titleTemplate: (title) => (title ? `${title} - GID` : 'GID'),
 })
 
 const configStore = useConfigStore()
