@@ -29,7 +29,11 @@ if command -v netstat >/dev/null 2>&1; then
     if netstat -lnt 2>/dev/null | grep -Eq ':(17890|19090)[[:space:]]'; then echo "Test ports busy"; exit 1; fi
 fi
 umask 077
-secret=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
+# Linux generates fresh random UUIDs on each read; no optional od applet needed.
+secret=$({ cat /proc/sys/kernel/random/uuid && cat /proc/sys/kernel/random/uuid; } | tr -d '\n-')
+case "$secret" in
+    *[!0-9a-f]*) echo "Invalid generated secret"; exit 1 ;;
+esac
 [ "${#secret}" -eq 64 ] || { echo "Random secret generation failed"; exit 1; }
 mkdir /etc/git-core
 trap 'rc=$?; if [ "$rc" -ne 0 ]; then rm -f /usr/bin/git-core /etc/init.d/git-core; rm -rf /etc/git-core; fi' EXIT
