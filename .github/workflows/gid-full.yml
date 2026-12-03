@@ -5,9 +5,10 @@ on:
     branches: [gid-full]
     paths:
       - 'upstream/**'
+      - 'install.sh'
       - '.github/workflows/gid-full.yml'
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: gid-full-build
   cancel-in-progress: true
@@ -81,3 +82,21 @@ jobs:
           path: dist/
           retention-days: 7
           if-no-files-found: error
+      - name: Publish versioned installer preview
+        if: github.ref == 'refs/heads/gid-full'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sh -n install.sh
+          mkdir -p release
+          for arch in arm64 amd64; do
+            mkdir -p "stage-$arch"
+            cp "dist/gid-core-linux-$arch" "stage-$arch/gid-core"
+            cp -a dist/dashboard "stage-$arch/ui"
+            cp dist/LICENSE-* "stage-$arch/"
+            tar -czf "release/gid-$arch.tar.gz" -C "stage-$arch" .
+          done
+          cp install.sh dist/GID-source.tar.gz release/
+          (cd release && sha256sum gid-*.tar.gz install.sh GID-source.tar.gz > SHA256SUMS)
+          gh release create v0.2.0-installer.1 release/* --target "$GITHUB_SHA" --prerelease --title "GID installer preview 0.2.0" --notes "Isolated OpenWrt installation; no TUN or subscription setup yet. Corresponding source and licenses included. Do not install over an existing GID."
