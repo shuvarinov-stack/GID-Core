@@ -103,7 +103,7 @@ proxy-groups:
   - name: TORRENT
     type: fallback
     use: [Subscription]
-    filter: '(?i)bittorrent`.*'
+    filter: '(?i)bittorrent'
     url: https://www.gstatic.com/generate_204
     interval: 60
     timeout: 8000
@@ -161,6 +161,8 @@ case "${1:-status}" in
    sed -i '/^tun:/,/^dns:/s/^  enable: true$/  enable: false/' "$cfg"
    "$svc" restart;;
  tun-on)
+   if ip link show GID >/dev/null 2>&1; then echo "GID TUN already active"; exit 0; fi
+   if grep -A 1 '^tun:' "$cfg" | grep -q '^  enable: true'; then echo "TUN already configured; use gid tun-off first"; exit 1; fi
    [ -c /dev/net/tun ] || { echo "Install compatible kmod-tun first"; exit 1; }
    command -v nft >/dev/null
    ip link show br-lan >/dev/null
@@ -194,7 +196,8 @@ EOF
 chmod 755 /usr/bin/gid
 trap 'rm -rf "$work"' EXIT
 echo "GID INSTALLED (isolated proxy mode)"
-echo "Test proxy before enabling LAN routing: gid tun-on"
+echo "Test proxy: curl -x http://127.0.0.1:17891 --max-time 15 https://www.gstatic.com/generate_204" 
+echo "After proxy verification, enable LAN routing: gid tun-on"
 echo "SSH tunnel: ssh -L 19091:127.0.0.1:19091 root@ROUTER_IP"
 echo "Panel: http://127.0.0.1:19091/ui/"
 echo "Read secret locally: grep '^secret:' /etc/gid-core/config.yaml"
