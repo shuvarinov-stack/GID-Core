@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconServer, IconSettings } from '@tabler/icons-vue'
+import { IconSettings } from '@tabler/icons-vue'
 
 const { t } = useI18n()
 
@@ -41,12 +41,12 @@ onMounted(async () => {
         <div
           class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-box bg-primary/12 text-primary"
         >
-          <IconServer :size="28" />
+          <img src="./favicon.svg" alt="" class="h-14 w-14 rounded-box" />
         </div>
         <h1
           class="text-3xl font-bold tracking-tight text-base-content sm:text-4xl"
         >
-          MetaCube<span class="text-primary">XD</span>
+          G<span class="text-primary">ID</span>
         </h1>
         <p class="mt-2 text-sm text-base-content">
           {{ t('connectPrompt') }}
@@ -55,6 +55,7 @@ onMounted(async () => {
 
       <ConnectForm ref="connectForm" :submit-label="t('connect')" />
 
+      <div class="mt-5 text-center text-xs opacity-70"><a href="./licenses.html" target="_blank" rel="noopener noreferrer">Лицензии / Licenses</a></div>
       <!-- Advanced / saved backends -->
       <div class="mt-6 text-center">
         <NuxtLink
