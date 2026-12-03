@@ -41,7 +41,7 @@ onMounted(async () => {
         <div
           class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-box bg-primary/12 text-primary"
         >
-          <img src="./favicon.svg" alt="" class="h-14 w-14 rounded-box" />
+          <img :src="'./favicon.svg'" alt="" class="h-14 w-14 rounded-box" />
         </div>
         <h1
           class="text-3xl font-bold tracking-tight text-base-content sm:text-4xl"
