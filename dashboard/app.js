@@ -19,7 +19,7 @@ function action(text,fn){
 }
 function groupTile(name,g){
   const card=el('article',undefined,'tile');card.append(el('h3',labels[name]||name),el('p','Группа: '+name+' · '+g.type),el('p','Текущий сервер: '+(g.now||'—')));
-  if(g.fixed)card.append(el('p','Ручная фиксация: '+g.fixed));
+  const fixed=el('p',g.fixed?'Ручная фиксация: '+g.fixed:'Автоматический выбор не закреплён');if(['Fallback','URLTest','LoadBalance'].includes(g.type))card.append(fixed);
   const controls=el('div',undefined,'actions'),result=el('p','Тест ещё не запускался');
   const nodes=el('ul',undefined,'nodes');
   const automatic=['Fallback','URLTest','LoadBalance'].includes(g.type);
@@ -37,7 +37,7 @@ function groupTile(name,g){
     const delays=await api('/group/'+encodeURIComponent(name)+'/delay?'+q);if(s!==session)return;
     nodes.replaceChildren();let ok=0;for(const node of g.all||[]){const ms=Number(delays[node]);if(ms>0)ok++;nodes.append(el('li',node+' — '+(ms>0?ms+' мс':'нет успешного теста')));}
     result.textContent='Ответили: '+ok+' из '+(g.all||[]).length+(ok?'':' · доступных по тесту нет');
-    const updated=await api('/proxies/'+encodeURIComponent(name));if(s===session)card.children[2].textContent='Текущий сервер: '+(updated.now||'—');
+    const updated=await api('/proxies/'+encodeURIComponent(name));if(s===session){card.children[2].textContent='Текущий сервер: '+(updated.now||'—');fixed.textContent=updated.fixed?'Ручная фиксация: '+updated.fixed:'Автоматический выбор не закреплён';}
   }));
   card.append(controls,result,nodes);return card;
 }
