@@ -88,7 +88,7 @@ async function checkMount(basePath: string) {
     }
     browser = await chromium.launch({ headless: true })
     const context = await browser.newContext({
-      locale: 'en-US',
+      locale: 'ru-RU',
       serviceWorkers: 'block',
     })
     // The first-run form may probe the default backend. Keep the release
@@ -130,9 +130,19 @@ async function checkMount(basePath: string) {
     await page
       .getByRole('heading', { name: 'GID', exact: true })
       .waitFor()
+    const logo = page.locator('img[src="./favicon.svg"]').last()
+    await logo.waitFor({ state: 'visible' })
+    await logo.evaluate(async (img: HTMLImageElement) => {
+      await img.decode()
+      if (!img.naturalWidth) throw new Error('GID logo did not load')
+    })
+    for (const asset of ['favicon.svg', 'licenses.html', 'licenses/mihomo.txt', 'licenses/metacubexd.txt']) {
+      const result = await context.request.get(origin + basePath + asset)
+      assert.equal(result.status(), 200, 'Missing GID asset: ' + asset)
+    }
     await page.locator('#url').waitFor({ state: 'visible' })
     await page.locator('#secret').waitFor({ state: 'visible' })
-    await page.getByRole('button', { name: 'Connect', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Подключить', exact: true }).waitFor()
     assert.equal(new URL(page.url()).pathname, basePath)
     assert(loadedAssets.has('script'), 'No app scripts loaded')
     assert(loadedAssets.has('stylesheet'), 'No app styles loaded')
@@ -151,4 +161,4 @@ async function checkMount(basePath: string) {
 }
 
 await checkHtml()
-for (const basePath of ['/', '/ui/xd/']) await checkMount(basePath)
+for (const basePath of ['/', '/ui/', '/ui/xd/']) await checkMount(basePath)
