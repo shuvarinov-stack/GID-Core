@@ -128,7 +128,7 @@ async function checkMount(basePath: string) {
     })
     assert.equal(response?.status(), 200)
     await page
-      .getByRole('heading', { name: 'MetaCubeXD', exact: true })
+      .getByRole('heading', { name: 'GID', exact: true })
       .waitFor()
     await page.locator('#url').waitFor({ state: 'visible' })
     await page.locator('#secret').waitFor({ state: 'visible' })
