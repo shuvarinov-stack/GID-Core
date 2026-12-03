@@ -306,3 +306,15 @@ body {
 .conn-table-container {
   font-variant-numeric: tabular-nums;
 }
+
+/* GID brand palette — upstream theme selector remains available. */
+[data-theme='night'] {
+  --color-base-100: #0b111c;
+  --color-base-200: #111d2d;
+  --color-base-300: #19283c;
+  --color-base-content: #edf5ff;
+  --color-primary: #54ddba;
+  --color-primary-content: #08251d;
+  --color-secondary: #91b6ff;
+  --color-secondary-content: #101c2d;
+}
