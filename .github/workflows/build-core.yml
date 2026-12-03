@@ -1,0 +1,30 @@
+name: Experimental GIT Core build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-core.sh'
+      - '.github/workflows/build-core.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Build and verify
+        run: bash scripts/build-core.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: git-core-experimental
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
