@@ -4,10 +4,17 @@ on:
   push:
     branches: [main]
     paths:
-      - 'scripts/build-core.sh'
+      - 'scripts/**'
+      - 'dashboard/**'
+      - 'openwrt/**'
+      - 'tests/**'
+      - 'config/**'
       - '.github/workflows/build-core.yml'
 permissions:
   contents: read
+concurrency:
+  group: git-core-build-main
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,10 +25,32 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.26.x'
+          go-version: '1.26.11'
           cache: false
+      - name: Static checks
+        run: |
+          bash -n scripts/build-core.sh
+          sh -n scripts/install-openwrt.sh
+          sh -n openwrt/git-core.init
+          node --check dashboard/app.js
+          python3 -m py_compile tests/smoke.py
+      - name: Verify pinned upstream commit
+        run: |
+          git ls-remote https://github.com/MetaCubeX/mihomo.git 'refs/tags/v1.19.34' 'refs/tags/v1.19.34^{}' | grep -q '^0455d0d28c4526937380505153e65a843d8612e8[[:space:]]'
       - name: Build and verify
         run: bash scripts/build-core.sh
+      - name: Local API smoke test
+        run: python3 tests/smoke.py
+      - name: Package OpenWrt test bundle
+        run: |
+          cp -r dashboard dist/dashboard
+          cp scripts/install-openwrt.sh dist/
+          cp openwrt/git-core.init dist/
+          cp docs/OPENWRT.md dist/
+          cp config/config.example.yaml dist/
+          cd dist
+          sha256sum dashboard/index.html dashboard/style.css dashboard/app.js install-openwrt.sh git-core.init OPENWRT.md config.example.yaml >> SHA256SUMS
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: git-core-experimental
