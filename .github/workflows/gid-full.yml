@@ -89,6 +89,9 @@ jobs:
         run: |
           set -euo pipefail
           sh -n install.sh
+          sed -n '/^cat > \/usr\/bin\/gid <<.EOF.$/,/^EOF$/p' install.sh | sed '1d;$d' > /tmp/gid-cli.sh
+          test -s /tmp/gid-cli.sh
+          sh -n /tmp/gid-cli.sh
           mkdir -p release
           for arch in arm64 amd64; do
             mkdir -p "stage-$arch"
@@ -99,4 +102,5 @@ jobs:
           done
           cp install.sh dist/GID-source.tar.gz release/
           (cd release && sha256sum gid-*.tar.gz install.sh GID-source.tar.gz > SHA256SUMS)
-          gh release create v0.2.0-installer.1 release/* --target "$GITHUB_SHA" --prerelease --title "GID installer preview 0.2.0" --notes "Isolated OpenWrt installation; no TUN or subscription setup yet. Corresponding source and licenses included. Do not install over an existing GID."
+          if gh release view v0.2.0-installer.2 >/dev/null 2>&1; then echo 'Version already published; refusing to overwrite immutable release'; exit 1; fi
+          gh release create v0.2.0-installer.2 release/* --target "$GITHUB_SHA" --prerelease --title "GID installer preview 0.2.0 (revision 2)" --notes "Interactive HTTPS subscription, optional HWID, guarded manual TUN activation. Router testing pending. Corresponding source and licenses included. Do not install over an existing GID."
