@@ -1,0 +1,83 @@
+name: GID full dashboard and core
+on:
+  workflow_dispatch:
+  push:
+    branches: [gid-full]
+    paths:
+      - 'upstream/**'
+      - '.github/workflows/gid-full.yml'
+permissions:
+  contents: read
+concurrency:
+  group: gid-full-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build GID core from imported source
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cd upstream/mihomo
+          export CGO_ENABLED=0 GOOS=linux GOAMD64=v1
+          flags="-s -w -X github.com/metacubex/mihomo/constant.Version=GID-0.2.0-mihomo-v1.19.34 -X github.com/metacubex/mihomo/constant.MihomoName=GID"
+          for arch in amd64 arm64; do
+            GOARCH="$arch" go build -mod=readonly -tags with_gvisor -trimpath -ldflags "$flags" -o "$GITHUB_WORKSPACE/dist/gid-core-linux-$arch" .
+          done
+          "$GITHUB_WORKSPACE/dist/gid-core-linux-amd64" -v
+      - name: Install locked dashboard dependencies
+        working-directory: upstream/metacubexd
+        env:
+          HUSKY: '0'
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          npm install --global pnpm@10.34.1
+          pnpm install --frozen-lockfile
+      - name: Build static GID dashboard
+        working-directory: upstream/metacubexd
+        env:
+          NUXT_APP_BASE_URL: './'
+          MCXD_DISABLE_PWA: 'true'
+        run: |
+          mkdir -p packages/ui/public/licenses
+          cp ../mihomo/LICENSE packages/ui/public/licenses/mihomo.txt
+          cp LICENSE packages/ui/public/licenses/metacubexd.txt
+          pnpm --filter @metacubexd/ui generate
+          test -f packages/ui/.output/public/index.html
+          grep -q GID packages/ui/.output/public/index.html
+          test -f packages/ui/.output/public/licenses/mihomo.txt
+          mkdir -p "$GITHUB_WORKSPACE/dist/dashboard"
+          cp -a packages/ui/.output/public/. "$GITHUB_WORKSPACE/dist/dashboard/"
+      - name: Browser static smoke test
+        working-directory: upstream/metacubexd
+        run: |
+          pnpm --filter @metacubexd/ui exec playwright install --with-deps chromium
+          pnpm --filter @metacubexd/ui test:static
+      - name: Package source and license notices
+        run: |
+          set -euo pipefail
+          git archive --format=tar.gz --prefix=GID-source/ -o dist/GID-source.tar.gz HEAD
+          cp upstream/mihomo/LICENSE dist/LICENSE-MIHOMO
+          cp upstream/metacubexd/LICENSE dist/LICENSE-METACUBEXD
+          cp docs/GID-FULL.md dist/README.md
+          cd dist
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gid-full-0.2.0
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
