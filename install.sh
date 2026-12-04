@@ -15,7 +15,7 @@ free_kb=$(df -Pk /overlay | awk 'NR==2 {print $4}')
 netstat -lntup 2>/dev/null | grep -Eq ':(17891|19091)[[:space:]]' && { echo "Port occupied"; exit 1; }
 work=$(mktemp -d /tmp/gid-install.XXXXXX)
 trap 'rm -rf "$work"' EXIT
-base=https://github.com/shuvarinov-stack/GID-Core/releases/download/v0.2.0-installer.2
+base=https://github.com/shuvarinov-stack/GID-Core/releases/download/v0.2.0-installer.3
 cd "$work"
 wget -O SHA256SUMS "$base/SHA256SUMS"
 wget -O "gid-$arch.tar.gz" "$base/gid-$arch.tar.gz"
@@ -35,7 +35,7 @@ IFS= read -r hwid
 # Quote untrusted input as YAML scalar, not executable shell.
 url=$(printf '%s' "$url" | sed "s/'/''/g")
 hwid=$(printf '%s' "$hwid" | sed "s/'/''/g")
-mkdir -p /etc/gid-core/providers
+mkdir -p /etc/gid-core/providers /etc/gid-core/rules
 cat > /etc/gid-core/config.yaml <<EOF
 mixed-port: 17891
 allow-lan: false
@@ -109,7 +109,23 @@ proxy-groups:
     timeout: 8000
     lazy: false
     empty-fallback: REJECT
+rule-providers:
+  blocked-ru:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/legiz-ru/mihomo-rule-sets/raw/main/ru-bundle/itdoginfo-inside-russia.mrs
+    path: ./rules/blocked-ru.mrs
+    interval: 86400
 rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,instagram.com,AUTO
+  - DOMAIN-SUFFIX,cdninstagram.com,AUTO
+  - DOMAIN-SUFFIX,facebook.com,AUTO
+  - DOMAIN-SUFFIX,fbcdn.net,AUTO
   - DOMAIN-SUFFIX,chatgpt.com,AI
   - DOMAIN-SUFFIX,openai.com,AI
   - DOMAIN-SUFFIX,oaistatic.com,AI
@@ -125,9 +141,8 @@ rules:
   - DOMAIN-SUFFIX,ggpht.com,YouTube
   - DOMAIN-KEYWORD,tracker,TORRENT
   - DOMAIN-KEYWORD,bittorrent,TORRENT
-  - DOMAIN-SUFFIX,ru,DIRECT
-  - DOMAIN-SUFFIX,xn--p1ai,DIRECT
-  - MATCH,AUTO
+  - RULE-SET,blocked-ru,AUTO
+  - MATCH,DIRECT
 EOF
 cat > /etc/init.d/gid-core <<'EOF'
 #!/bin/sh /etc/rc.common
@@ -196,7 +211,7 @@ EOF
 chmod 755 /usr/bin/gid
 trap 'rm -rf "$work"' EXIT
 echo "GID INSTALLED (isolated proxy mode)"
-echo "Test proxy: curl -x http://127.0.0.1:17891 --max-time 15 https://www.gstatic.com/generate_204" 
+echo "Test configured proxy: curl -x http://127.0.0.1:17891 --max-time 15 https://www.instagram.com/" 
 echo "After proxy verification, enable LAN routing: gid tun-on"
 echo "SSH tunnel: ssh -L 19091:127.0.0.1:19091 root@ROUTER_IP"
 echo "Panel: http://127.0.0.1:19091/ui/"
